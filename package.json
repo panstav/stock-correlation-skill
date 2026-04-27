@@ -1,0 +1,16 @@
+{
+	"name": "stock-correlation",
+	"version": "0.1.0",
+	"type": "module",
+	"description": "Stock price correlation analysis tool",
+	"main": "index.js",
+	"scripts": {
+		"test": "NODE_OPTIONS=--experimental-vm-modules jest"
+	},
+	"dependencies": {
+		"yahoo-finance2": "^3.14.0"
+	},
+	"devDependencies": {
+		"jest": "^29.7.0"
+	}
+}
