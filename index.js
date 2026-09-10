@@ -54,11 +54,12 @@ export async function fetchHistoricalData(symbol) {
 	};
 
 	try {
-		const result = await yahooFinance.historical(symbol, queryOptions);
+		const result = await yahooFinance.chart(symbol, queryOptions);
 		const dataMap = new Map();
+		const quotes = result.quotes ?? [];
 		
-		result.forEach(day => {
-			if (day.close !== undefined && day.date) {
+		quotes.forEach(day => {
+			if (day.close !== null && day.close !== undefined && day.date) {
 				const dateStr = new Date(day.date).toISOString().split("T")[0];
 				dataMap.set(dateStr, day.close);
 			}

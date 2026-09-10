@@ -36,14 +36,14 @@ describe("calculateCorrelation", () => {
 });
 
 describe("fetchHistoricalData", () => {
-	let historicalSpy;
+	let chartSpy;
 
 	beforeEach(() => {
-		historicalSpy = jest.spyOn(YahooFinance.prototype, "historical");
+		chartSpy = jest.spyOn(YahooFinance.prototype, "chart");
 	});
 
 	afterEach(() => {
-		historicalSpy.mockRestore();
+		chartSpy.mockRestore();
 	});
 
 	test("returns a Map of date strings to closing prices", async () => {
@@ -51,7 +51,7 @@ describe("fetchHistoricalData", () => {
 			{ date: new Date("2023-01-01"), close: 100 },
 			{ date: new Date("2023-01-02"), close: 101 },
 		];
-		historicalSpy.mockResolvedValue(mockData);
+		chartSpy.mockResolvedValue({ quotes: mockData });
 
 		const data = await fetchHistoricalData("AAPL");
 		expect(data).toBeInstanceOf(Map);
@@ -65,7 +65,7 @@ describe("fetchHistoricalData", () => {
 			{ date: new Date("2023-01-02"), close: undefined },
 			{ date: null, close: 102 },
 		];
-		historicalSpy.mockResolvedValue(mockData);
+		chartSpy.mockResolvedValue({ quotes: mockData });
 
 		const data = await fetchHistoricalData("AAPL");
 		expect(data.size).toBe(1);
@@ -74,14 +74,14 @@ describe("fetchHistoricalData", () => {
 });
 
 describe("compareCorrelations", () => {
-	let historicalSpy;
+	let chartSpy;
 
 	beforeEach(() => {
-		historicalSpy = jest.spyOn(YahooFinance.prototype, "historical");
+		chartSpy = jest.spyOn(YahooFinance.prototype, "chart");
 	});
 
 	afterEach(() => {
-		historicalSpy.mockRestore();
+		chartSpy.mockRestore();
 	});
 
 	test("aligns common dates correctly", async () => {
@@ -96,10 +96,10 @@ describe("compareCorrelations", () => {
 			{ date: new Date("2023-01-04"), close: 26 },
 		];
 
-		historicalSpy.mockImplementation((symbol) => {
-			if (symbol === "BASE") return Promise.resolve(baseData);
-			if (symbol === "COMP") return Promise.resolve(compData);
-			return Promise.resolve([]);
+		chartSpy.mockImplementation((symbol) => {
+			if (symbol === "BASE") return Promise.resolve({ quotes: baseData });
+			if (symbol === "COMP") return Promise.resolve({ quotes: compData });
+			return Promise.resolve({ quotes: [] });
 		});
 
 		// Common dates are 2023-01-02 and 2023-01-03
@@ -120,7 +120,7 @@ describe("compareCorrelations", () => {
 			close: (i + 1) * 2
 		}));
 
-		historicalSpy.mockImplementation(() => Promise.resolve(baseData));
+		chartSpy.mockImplementation(() => Promise.resolve({ quotes: baseData }));
 
 		// We need to verify it uses 30 days
 		// I'll spy on calculateCorrelation
